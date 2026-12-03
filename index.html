@@ -272,12 +272,12 @@ const VC={exact:['#1aa865','Exact line!','Word for word'],natural:['#1aa865','Na
 const stars=s=>s>=85?3:s>=65?2:s>=40?1:0;
 const starH=(n,c)=>`<div class="${c||'stars'}">${[1,2,3].map(i=>`<svg class="ic ${i<=n?'on':''}"><use href="#i-star"/></svg>`).join('')}</div>`;
 const tlH=(cur)=>`<div class="vt">${PARTS.map(p=>`<span style="left:${p[0]/V.len*100}%;width:${(p[1]-p[0])/V.len*100}%;background:${p[4]}"></span>`).join('')}${CH.map((c,i)=>`<em class="${G&&G.res[i]?'done':''} ${cur===i?'cur':''}" style="left:${c.t/V.len*100}%"></em>`).join('')}</div>`;
-function vHome(){const best=P.best||0;return `<div class="hdr"><h1>Learn from a real YouTube video</h1><p>The video above stops itself at 10 real moments, shows what the speaker means in Persian, and you say it in English.</p></div>
+function vHome(){const best=P.best||0;return `<div class="hdr"><h1>Learn from a real YouTube video</h1><p>The video above stops itself at ${CH.length} real moments, shows what the speaker means in Persian, and you say it in English.</p></div>
 <div class="vid"><p class="small" style="margin:0">${esc(V.title)} · ${esc(V.ch)} · ${fmt(V.len)}</p></div>
 <div class="sec2"><h2>What's in this video</h2>${tlH(-1)}
 <div class="parts">${PARTS.map(p=>`<div><i style="background:${p[4]}"></i><span><b>${fmt(p[0])}–${fmt(p[1])} · ${p[2]}</b><small>${p[3]}</small></span></div>`).join('')}</div>
 <div class="verdict"><b>Verdict for the course</b><p>Good for <b>understanding</b> street greetings, YouTuber talk and slang like <i>run it back</i>, <i>rip you off</i>, <i>hook you up</i>. Many prank lines are confrontational: learn them to understand, not to use. 18 of 68 caption blocks are music only, and the auto-captions have errors, so lines below are cleaned up by hand.</p></div></div>
-<div class="sec2"><h2>Your 10 moments</h2><div class="mlist">${CH.map((c,i)=>`<div><span class="ts">${fmt(c.t)}</span><span class="fa">${esc(c.fa)}</span><span class="uf ${c.use?'u':'n'}">${c.use?'Use it':'Understand it'}</span></div>`).join('')}</div>
+<div class="sec2"><h2>Your ${CH.length} moments</h2><div class="mlist">${CH.map((c,i)=>`<div><span class="ts">${fmt(c.t)}</span><span class="fa">${esc(c.fa)}</span><span class="uf ${c.use?'u':'n'}">${c.use?'Use it':'Understand it'}</span></div>`).join('')}</div>
 ${best?`<p class="small">Best score so far: ${best}/100</p>`:''}</div>
 <div class="foot"><button class="btn" data-a="startl">${ico('play')}Start the lesson</button></div>`}
 function startL(){G={i:0,phase:'watch',res:{},val:'',base:'',partial:'',live:false};view='play';goMoment(0,12);window.scrollTo(0,0)}
