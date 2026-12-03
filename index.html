@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chunk · real video lesson</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&family=Vazirmatn:wght@400;600;700&display=swap">
+<style>
+/* VOICE: playful language game, cinema twist: you dub the character
+   IDEA: a paused film with a dubbing booth under it: the scene stops, you deliver the line, a judge scores the take
+   PICTURE: the scene player itself (illustrated sitcom set, subtitles, timeline with challenge marks), then the score card
+   COLOUR and TYPE: near-black player, coral primary, gold challenge marks; Rubik + Vazirmatn for Farsi
+   LAYOUT: one phone-width column: player on top, booth below, sticky action button */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#1b1d22,#f1f1ef);--mut:light-dark(#6b6f78,#9da3ad);--line:light-dark(#e7e7eb,#2a2e35);--card:light-dark(#f5f5f7,#1b1f25);--pri:#ff4d2e;--prid:#c7341a;--ok:#1aa865;--mid:#e58a00;--bad:#e5384a;--gold:#ffb400;--blue:#2fa8ff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+.fa{font-family:Vazirmatn,Tahoma,sans-serif;direction:rtl;unicode-bidi:plaintext}
+.ic{width:22px;height:22px;flex:none}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:16px;padding:15px;font-weight:800;font-size:17px;background:var(--pri);color:#fff;box-shadow:0 4px 0 var(--prid);min-height:52px}
+.btn:active{transform:translateY(4px);box-shadow:none}.btn:disabled{background:var(--line);color:var(--mut);box-shadow:none}
+.btn.ghost{background:transparent;color:var(--pri);box-shadow:none;border:2px solid var(--line)}
+:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+#app{max-width:520px;margin:0 auto;min-height:100dvh;border-inline:1px solid var(--line)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4.5v15l13-7.5z"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4.5" width="4" height="15" rx="1" fill="currentColor"/><rect x="14" y="4.5" width="4" height="15" rx="1" fill="currentColor"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><rect x="8.5" y="3" width="7" height="12" rx="3.5" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+<symbol id="i-spk" viewBox="0 0 24 24"><path fill="currentColor" d="M3 9h4l5-4.5v15L7 15H3z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.3 5.7a9 9 0 0 1 0 12.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></symbol>
+</svg>
+<div id="app"><div id="pwrap"><div id="yt"></div><div id="pcover" hidden><span>Paused · your turn</span></div></div><main id="main"></main></div>
+
+<style>
+.hdr{padding:22px 18px 6px}
+.hdr h1{font-size:34px;line-height:1.05;margin:0 0 6px;text-wrap:balance}
+.hdr p{margin:0;color:var(--mut)}
+.clips{display:grid;gap:14px;padding:16px 18px 28px}
+.clipc{border:2px solid var(--line);border-bottom-width:5px;border-radius:20px;overflow:hidden;background:var(--bg);text-align:start;padding:0;display:block;width:100%}
+.clipc svg{display:block;width:100%;height:auto}
+.clipc .m{padding:12px 14px 14px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.clipc b{display:block;font-size:18px}.clipc span{font-size:13.5px;color:var(--mut)}
+.stars{display:flex;gap:2px;color:var(--line)}.stars .on{color:var(--gold)}.stars .ic{width:20px;height:20px}
+.how{margin:0 18px 26px;padding:14px 16px;border-radius:16px;background:var(--card);font-size:14.5px}
+.how ol{margin:6px 0 0;padding-inline-start:20px}
+.note{font-size:13px;color:var(--mut);margin:0 18px 20px}
+</style>
+
+<style>
+.bar{display:flex;align-items:center;gap:10px;padding:12px 14px}
+.bar .x{background:none;border:0;color:var(--mut);min-width:44px;min-height:44px;display:grid;place-items:center;margin:-8px}
+.bar b{flex:1;font-size:17px}
+.sc{font-weight:800;color:var(--gold);white-space:nowrap}
+.player{background:#0c0d10;position:relative}
+.stage{position:relative;aspect-ratio:16/9;overflow:hidden}
+.stage svg{position:absolute;inset:0;width:100%;height:100%}
+.sub{position:absolute;left:6%;right:6%;bottom:7%;text-align:center;pointer-events:none}
+.sub span{display:inline;background:rgba(0,0,0,.72);color:#fff;font-weight:600;font-size:clamp(14px,3.6vw,18px);line-height:1.6;padding:3px 8px;box-decoration-break:clone;-webkit-box-decoration-break:clone;border-radius:4px}
+.sub small{display:block;color:#ffd23f;font-weight:800;font-size:12px;margin-bottom:2px;text-shadow:0 1px 3px #000}
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;transition:opacity .3s}
+.dim .big{width:72px;height:72px;border-radius:50%;border:0;background:var(--pri);color:#fff;display:grid;place-items:center;box-shadow:0 5px 0 var(--prid)}
+.dim .big .ic{width:34px;height:34px}
+.dim .tag{position:absolute;top:10px;left:10px;background:var(--gold);color:#1b1d22;font-weight:800;font-size:13px;border-radius:8px;padding:3px 9px}
+.ctl{display:flex;align-items:center;gap:10px;padding:8px 12px 12px}
+.ctl button{background:none;border:0;color:#fff;min-width:40px;min-height:40px;display:grid;place-items:center}
+.tl{position:relative;flex:1;height:6px;background:#3a3d45;border-radius:4px}
+.tl i{position:absolute;left:0;top:0;bottom:0;background:var(--pri);border-radius:4px;transition:width .4s}
+.tl em{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--gold);border:2px solid #0c0d10}
+.tl em.done{background:var(--ok)}
+.ctl small{color:#9da3ad;font-size:12px;white-space:nowrap}
+.mouth{transform-box:fill-box;transform-origin:center}
+.talk .mouth{animation:yap .18s infinite alternate}
+@keyframes yap{from{transform:scaleY(.3)}to{transform:scaleY(1.4)}}
+.talk .bodyg{animation:bob .5s infinite alternate}
+@keyframes bob{to{transform:translateY(-2px)}}
+</style>
+
+<style>
+.booth{padding:16px 18px 120px}
+.who{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.who span{background:var(--card);border-radius:8px;padding:3px 9px;font-size:13px;font-weight:700}
+.who .t{background:var(--gold);color:#1b1d22}
+.ask{font-size:20px;font-weight:800;margin:0 0 10px}
+.fasay{font-size:26px;font-weight:700;line-height:1.55;padding:16px 18px;border:2px solid var(--line);border-bottom-width:5px;border-radius:20px;margin-bottom:14px;text-align:right}
+.row{display:flex;gap:10px}
+.inp{flex:1;font-size:18px;padding:14px 16px;border:2px solid var(--line);border-radius:16px;background:var(--card);min-height:56px}
+.inp:focus{outline:none;border-color:var(--blue);background:var(--bg)}
+.mic{width:56px;height:56px;border-radius:16px;border:0;background:var(--blue);color:#fff;display:grid;place-items:center;box-shadow:0 4px 0 #1a7fc4;flex:none}
+.mic.on{background:var(--bad);box-shadow:0 4px 0 #ad2535;animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.06)}}
+.small{font-size:13px;color:var(--mut);margin:8px 0 0}
+.foot{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(520px,100%);padding:14px 18px calc(16px + env(safe-area-inset-bottom));background:var(--bg);border-top:2px solid var(--line);z-index:8}
+.wait{display:flex;align-items:center;gap:12px;font-weight:700;color:var(--mut);padding:18px 0}
+.spin{width:26px;height:26px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--pri);animation:sp 0.8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+
+<style>
+.res{border:2px solid var(--vc);border-radius:22px;overflow:hidden}
+.rh{background:var(--vc);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:14px}
+.ring{width:66px;height:66px;border-radius:50%;background:conic-gradient(#fff var(--p),rgba(255,255,255,.28) 0);display:grid;place-items:center;flex:none}
+.ring b{width:52px;height:52px;border-radius:50%;background:var(--vc);display:grid;place-items:center;font-size:21px}
+.rh h3{margin:0;font-size:21px;line-height:1.15}.rh p{margin:2px 0 0;font-size:13.5px;opacity:.95}
+.rb{padding:14px 16px;display:grid;gap:12px}
+.cmp{display:grid;gap:6px}
+.cmp div{display:grid;grid-template-columns:78px minmax(0,1fr) 40px;gap:8px;align-items:center;font-size:15px}
+.cmp small{color:var(--mut);font-weight:700;font-size:12.5px}
+.cmp .orig{font-weight:700}
+.sp2{width:40px;height:40px;border:0;border-radius:12px;background:var(--blue);color:#fff;display:grid;place-items:center;box-shadow:0 3px 0 #1a7fc4}
+.mtr{display:grid;grid-template-columns:96px minmax(0,1fr) 42px;gap:8px;align-items:center;font-size:13.5px;font-weight:700}
+.mtr .t{height:10px;border-radius:6px;background:var(--line);overflow:hidden}.mtr .t i{display:block;height:100%;border-radius:6px;background:var(--vc)}
+.mtr span:last-child{text-align:right;color:var(--mut)}
+.tone{position:relative;height:34px;margin-top:4px}
+.tone .tr{position:absolute;left:0;right:0;top:9px;height:10px;border-radius:6px;background:linear-gradient(90deg,#7a5cf0,#2fa8ff 30%,var(--ok) 45% 55%,var(--gold) 70%,var(--bad))}
+.tone .d{position:absolute;top:3px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:var(--bg);border:4px solid var(--ink);transition:left .6s}
+.tone .o{position:absolute;top:0;left:50%;width:2px;height:28px;margin-left:-1px;background:var(--ink);opacity:.5}
+.tlab{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);font-weight:700}
+.fb{font-size:15px}.fb .fa{color:var(--mut);margin-top:4px}
+.better{background:var(--card);border-radius:12px;padding:10px 12px;font-size:15px}
+.src{font-size:12px;color:var(--mut)}
+.end{padding:18px 18px 120px;text-align:center}
+.end h2{font-size:34px;line-height:1.1;margin:10px 0 4px}
+.bigstars{display:flex;justify-content:center;gap:6px;color:var(--line)}.bigstars .on{color:var(--gold)}.bigstars .ic{width:48px;height:48px}
+.tk{display:grid;gap:8px;margin-top:18px;text-align:start}
+.tk div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;border:2px solid var(--line);border-radius:14px;padding:10px 12px;font-size:14.5px}
+.tk b{white-space:nowrap}.tk small{color:var(--mut);display:block}
+</style>
+
+<style>
+#pwrap{position:sticky;top:0;z-index:20;background:#000;aspect-ratio:16/9}
+#pwrap iframe,#yt{position:absolute;inset:0;width:100%;height:100%;border:0}
+#pcover{position:absolute;inset:0;background:rgba(10,10,14,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:grid;place-items:center;pointer-events:none}
+#pcover span{background:var(--gold);color:#1b1d22;font-weight:800;border-radius:10px;padding:5px 12px}
+.mstrip{padding:12px 18px 0}.mstrip .mtop{display:flex;justify-content:space-between;align-items:center}.mstrip .cnt{color:var(--mut)}
+.vid{margin:10px 18px 0}
+.vbox{aspect-ratio:16/9;border-radius:18px;background:radial-gradient(circle at 30% 20%,#3a2230,#0c0d10 70%);position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:14px;color:#fff}
+.vplay{position:absolute;top:50%;left:50%;width:68px;height:48px;margin:-24px 0 0 -34px;border-radius:14px;background:#ff0033;display:grid;place-items:center}
+.vplay .ic{width:28px;height:28px}
+.vmeta b{display:block;font-size:16px;line-height:1.25;text-wrap:balance}.vmeta span{font-size:13px;opacity:.8}
+.ylink{display:block;text-align:center;margin-top:10px;font-weight:800;color:var(--pri);text-decoration:none;padding:12px;border:2px solid var(--line);border-radius:14px}
+.sec2{padding:18px 18px 0}.sec2 h2{font-size:22px;margin:0 0 10px}
+.vt{position:relative;height:14px;border-radius:8px;background:var(--line);overflow:visible;margin:6px 0 12px}
+.vt span{position:absolute;top:0;bottom:0;opacity:.85}.vt span:first-child{border-radius:8px 0 0 8px}.vt span:nth-child(4){border-radius:0 8px 8px 0}
+.vt em{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#fff;border:3px solid #1b1d22}
+.vt em.done{background:var(--ok)}.vt em.cur{width:18px;height:18px;margin:-9px 0 0 -9px;background:var(--gold)}
+.parts{display:grid;gap:8px}.parts div{display:flex;gap:10px;align-items:flex-start}
+.parts i{width:12px;height:12px;border-radius:4px;margin-top:6px;flex:none}.parts b{display:block;font-size:15px}.parts small{color:var(--mut);font-size:13.5px}
+.verdict{margin-top:14px;background:var(--card);border-radius:16px;padding:14px 16px}.verdict p{margin:4px 0 0;font-size:14.5px}
+.mlist{display:grid;gap:6px;padding-bottom:110px}
+.mlist div{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 10px;border-radius:12px;background:var(--card)}
+.ts{font-weight:800;font-size:13px;color:var(--mut)}.mlist .fa{text-align:right}
+.uf{font-size:11.5px;font-weight:800;border-radius:7px;padding:2px 7px;white-space:nowrap}.uf.u{background:#d8f5e5;color:#11804b}.uf.n{background:#fde7e9;color:#ad2535}
+.mom{aspect-ratio:16/9;position:relative;padding:14px;display:flex;flex-direction:column;background:radial-gradient(circle at 70% 30%,#2a2f3a,#0c0d10 70%);color:#fff}
+.mtop{display:flex;justify-content:space-between;align-items:center}
+.chip{font-size:13px;font-weight:800;border-radius:8px;padding:3px 9px;color:#fff}.cnt{font-size:13px;opacity:.8;font-weight:700}
+.msub{margin:auto 0 10px;text-align:center}.msub small{display:block;color:#9da3ad;font-size:12px;font-weight:700}.msub span{background:rgba(255,255,255,.1);padding:3px 8px;border-radius:4px;font-size:clamp(14px,3.6vw,18px);color:#d7dae0}
+.mnext{text-align:center}.mnext .tag{background:var(--gold);color:#1b1d22;font-weight:800;font-size:13px;border-radius:8px;padding:3px 9px}
+.ctl2{padding:10px 14px 14px;display:grid;gap:8px}
+.ctl2 .vt{margin:4px 0}
+.ylink2{display:inline-flex;align-items:center;gap:6px;color:#ff6b55;font-weight:800;text-decoration:none;font-size:14.5px;min-height:40px}
+.ylink2 .ic{width:18px;height:18px}.lt2{color:var(--pri)}
+</style>
+<script>
+{
+const V={id:'E6QyZG74-nQ',title:'Aggressively Staring at THUGS in the Hood GONE WRONG! (Part 2)',ch:'TopNotch Idiots',len:530};
+const PARTS=[[0,60,'Intro to camera','YouTuber talk · clear · useful','#2f8cff'],[60,390,'The prank','Street · short tense lines · lots of music','#e5384a'],[390,445,'Talk with a fan','Heavy slang and profanity','#e58a00'],[445,530,'Car vlog','Casual · plugs and shout-outs · useful','#1aa865']];
+const CH=[
+{t:18,sp:'Host, to camera',ctx:'',line:'Welcome back, guys.',fa:'بچه‌ها دوباره خوش اومدید.',mood:'hyped',reg:'YouTuber talk',use:1,
+ v:{natural:["what's up guys, welcome back","hey guys, welcome back","welcome back everybody","welcome back y'all"],polite:["hello everyone, welcome back to my channel, it is good to see you"],rude:[],literal:["kids, welcome again","guys, you came well again"]},keys:['welcome','back'],w:'"Welcome back" is the standard YouTuber opener.'},
+{t:43,sp:'Host, to camera',ctx:'Other than that, subscribe…',line:"Hit the notification bell so you don't miss any future videos.",fa:'زنگوله رو بزنید که ویدیوهای بعدی رو از دست ندید.',mood:'casual',reg:'YouTuber talk',use:1,
+ v:{natural:["turn on the notification bell so you don't miss any videos","hit the bell so you don't miss future videos","hit that notification bell so you don't miss anything"],polite:["please press the notification bell in order not to lose future videos"],rude:[],literal:["hit the bell that you don't lose the next videos"]},keys:['bell','miss'],w:'"Miss" a video = از دست دادن. Never "lose" a video.'},
+{t:51,sp:'Host, to camera',ctx:'Our last video got demonetized and age restricted.',line:"I don't know why, but that's just YouTube.",fa:'نمی‌دونم چرا، ولی یوتیوب همینه دیگه.',mood:'shrugging it off',reg:'casual',use:1,
+ v:{natural:["no idea why, but that's youtube for you","i don't know why, that's just how youtube is","idk why but that's youtube"],polite:["i do not know the reason, however that is how youtube operates"],rude:[],literal:["i don't know why but youtube is this"]},keys:['know|idea','youtube'],w:'"That\'s just X" = X همینه دیگه. Super common shrug.'},
+{t:56,sp:'Host, to camera',ctx:"I don't know why, but that's just YouTube.",line:"We got a lot of good reviews on this video, so we're gonna run it back.",fa:'این ویدیو کلی بازخورد خوب گرفت، واسه همین دوباره تکرارش می‌کنیم.',mood:'excited',reg:'casual',use:1,
+ v:{natural:["people loved this video so we're doing it again","this video got a lot of love so we're running it back","we got good feedback so we're gonna do it again"],polite:["this video received many positive reviews, therefore we will repeat it"],rude:[],literal:["this video took a lot of good feedback so we repeat it"]},keys:['review|feedback|love','again|run it back|repeat|another'],w:'"Run it back" = do it again. From sports, now everywhere.'},
+{t:123,sp:'Stranger, getting stared at',ctx:"You're on camera, fool.",line:'Can I help you, dog?',fa:'کاری داری داداش؟',mood:'suspicious, confrontational',reg:'street',use:0,
+ v:{natural:["you need something, bro","can i help you","what you need, bro","you need something"],polite:["excuse me, is there something i can help you with"],rude:["what the hell do you want","what do you want"],literal:["do you have work, brother"]},keys:['help|need|want'],w:'"Dog" (dawg) = bro. Here "Can I help you?" is NOT polite: it means "why are you staring at me?"'},
+{t:131,sp:'Stranger, getting stared at',ctx:'Can I help you, dog?',line:'You got a problem or something?',fa:'مشکلی داری؟',mood:'confrontational',reg:'street',use:0,
+ v:{natural:["you got a problem","is there a problem","you have a problem or something","there a problem"],polite:["excuse me, is there an issue"],rude:["what's your problem","what the hell is your problem"],literal:["do you have a problem"]},keys:['problem|issue'],w:'Dropping "do you" ("You got…?") is how it sounds on the street.'},
+{t:165,sp:'Guy on the sidewalk, friendly',ctx:'',line:"What's good, bro? You all right?",fa:'چه خبر داداش؟ اوکی هستی؟',mood:'relaxed, friendly',reg:'street',use:1,
+ v:{natural:["what's up bro, you good","what's good, you good","what's up man, you okay","yo what's good, you alright"],polite:["hello brother, how are you, are you okay"],rude:[],literal:["what news brother, are you okay"]},keys:["what's|what is|yo|hey",'all right|alright|good|okay|ok'],w:'Reply heard in the video: "Chilling." = هیچی، ریلکسم.'},
+{t:256,sp:'Stranger, getting stared at',ctx:"What's good with it, bro?",line:'Who you looking at like that, bro?',fa:'به کی اینجوری نگاه می‌کنی داداش؟',mood:'angry',reg:'street',use:0,
+ v:{natural:["who are you looking at like that","why you looking at me like that, bro","why are you staring at me like that"],polite:["excuse me, why are you looking at me in this way"],rude:["what the hell are you looking at"],literal:["to who are you looking like this"]},keys:['look|star','like that|me'],w:'"Like that" carries the attitude. Understand it, don\'t say it to strangers.'},
+{t:475,sp:'Host, car vlog',ctx:'They do a pretty solid job, even though I help them with half the work…',line:"Nah, I'm just kidding. I was bored today, so I decided to help the boys out.",fa:'نه بابا، شوخی کردم. امروز حوصله‌م سر رفته بود، واسه همین گفتم به بچه‌ها کمک کنم.',mood:'joking',reg:'casual',use:1,
+ v:{natural:["just kidding, i was bored so i helped the boys out","nah i'm joking, i was bored today so i helped the guys","i'm kidding, i was bored so i decided to help them out"],polite:["i am only joking. i was bored today, therefore i decided to assist my friends"],rude:[],literal:["no father, i did a joke, today my patience went up so i said help the kids"]},keys:['kid|jok','bored','help'],w:'"Help (someone) out" sounds more native than plain "help".'},
+{t:501,sp:'Host, car vlog',ctx:'Go ahead and DM them if you need star lights for your car.',line:"Don't take it anywhere else. They're gonna rip you off.",fa:'جای دیگه نبریدش. سرتون کلاه می‌ذارن.',mood:'serious advice',reg:'casual',use:1,
+ v:{natural:["don't go anywhere else, they'll rip you off","don't take it anywhere else, they'll overcharge you","don't go to anyone else, they're gonna rip you off"],polite:["please do not take it to another place, they will charge you too much"],rude:[],literal:["don't take it another place, they put a hat on your head"]},keys:['anywhere|somewhere|another|else','rip|overcharge|scam|charge'],w:'"Rip off" = سر کسی کلاه گذاشتن. One of the top-50 slang verbs.'},
+{t:505,sp:'Host, car vlog',ctx:"They're gonna rip you off with like six, seven thousand dollars.",line:'The boys will hook you up. Just DM them.',fa:'بچه‌ها هواتونو دارن، جورش می‌کنن. فقط دایرکت بدید.',mood:'friendly plug',reg:'casual',use:1,
+ v:{natural:["the guys will hook you up, just dm them","my boys will take care of you, just message them","they'll hook you up, just send them a dm"],polite:["my friends will give you a good price. please send them a direct message"],rude:[],literal:["the kids have your air, just give direct"]},keys:['hook|take care|deal|price','dm|message|direct|text'],w:'"Hook you up" = هواتو دارم / برات جورش می‌کنم (a good deal, a favor).'}];
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const $=id=>document.getElementById(id);
+const ico=n=>`<svg class="ic"><use href="#i-${n}"/></svg>`;
+const K='chunk-scene-v1';let P={};try{P=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(P))}catch(e){}};
+
+// ---- capabilities ----
+let TTS=null,SAMPLE=null,DICT=null;
+(function(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return;let rec=null;const cb={p:()=>{},f:()=>{},s:()=>{}};
+ DICT={onPartial:f=>cb.p=f,onFinal:f=>cb.f=f,onState:f=>cb.s=f,
+  start(){return new Promise((res,rej)=>{try{rec=new SR();rec.lang='en-US';rec.interimResults=true;rec.continuous=false;
+   rec.onresult=e=>{let fin='',part='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=t;else part+=t}if(part)cb.p({text:part});if(fin)cb.f({text:fin})};
+   rec.onstart=()=>{cb.s({state:'listening'});res()};rec.onend=()=>cb.s({state:'idle',reason:'stopped'});rec.onerror=ev=>{cb.s({state:'idle',reason:ev.error});if(ev.error==='not-allowed')rej({code:'not_granted'})};rec.start()}catch(e){rej(e)}})},
+  stop(){try{rec&&rec.stop()}catch(e){}return Promise.resolve()}};
+ DICT.onPartial(({text})=>{if(G&&G.live){const i=$('ans');if(i)i.value=(G.base+' '+text).trim()}});
+ DICT.onFinal(({text})=>{if(!G)return;G.base=(G.base+' '+text).trim();const i=$('ans');if(i){i.value=G.base;G.val=G.base;upd()}});
+ DICT.onState(({state})=>{if(!G)return;G.live=state==='listening';const m=$('mic');if(m)m.classList.toggle('on',G.live)})})();
+function speak(text,c){return new Promise(res=>{let done=false;const fin=()=>{if(!done){done=true;res()}};
+ if(TTS){TTS.speak(text,{voice:c.voice,language:'en'}).then(fin,()=>webSpeak(text,c,fin));return}webSpeak(text,c,fin)})}
+function webSpeak(text,c,fin){try{if(!('speechSynthesis'in window))throw 0;const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.pitch=c.pitch||1;u.rate=1;u.onend=fin;u.onerror=fin;speechSynthesis.cancel();speechSynthesis.speak(u);setTimeout(fin,1500+text.length*90)}catch(e){setTimeout(fin,900+text.length*55)}}
+function hush(){try{TTS&&TTS.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
+
+// ---- offline grading fallback ----
+const norm=s=>String(s).toLowerCase().replace(/[’‘`]/g,"'").replace(/[.,!?;:"…—-]/g,' ').replace(/\s+/g,' ').trim();
+const CX=[["i'm",'i am'],["you're",'you are'],["it's",'it is'],["that's",'that is'],["what's",'what is'],["when's",'when is'],["how's",'how is'],["don't",'do not'],["didn't",'did not'],["can't",'cannot'],["i'll",'i will'],["i've",'i have'],["you'll",'you will'],["hasn't",'has not'],['gonna','going to']];
+const expand=s=>{s=' '+norm(s)+' ';CX.forEach(([a,b])=>{s=s.split(' '+a+' ').join(' '+b+' ')});return s.trim()};
+function lev(a,b){let p=Array.from({length:b.length+1},(_,j)=>j);for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[b.length]}
+const sim=(a,b)=>1-lev(a,b)/Math.max(a.length,b.length,1);
+function offline(L,ans){const a=expand(ans),best=(arr)=>Math.max(0,...arr.map(x=>sim(a,expand(x))));
+ const sx=best([L.line]),sn=best(L.v.natural),sp=best(L.v.polite),sr=best(L.v.rude),sl=best(L.v.literal);
+ const keys=L.keys.filter(k=>k.split('|').some(w=>a.includes(w))).length/L.keys.length;
+ const formal=/\b(i am|do not|i will|it is|please|would you|may i|however|thank you very much)\b/.test(a)&&!/'/.test(ans);
+ const rude=/\b(shut up|whatever|god|nagging|damn|hell|stop bugging)\b/.test(a);
+ let r;
+ if(sx>=.88)r={verdict:'exact',score:100,meaning:100,naturalness:100,tone:0};
+ else if(sl>=.8)r={verdict:'unnatural',score:40,meaning:70,naturalness:25,tone:0};
+ else if(sr>=.8||(rude&&keys>=.5))r={verdict:'too_rude',score:60,meaning:85,naturalness:75,tone:1.6};
+ else if(sp>=.8||(formal&&keys>=.5))r={verdict:'too_formal',score:60,meaning:90,naturalness:55,tone:-1.5};
+ else if(sn>=.8||keys===1)r={verdict:'natural',score:88,meaning:95,naturalness:88,tone:0};
+ else if(keys>=.5)r={verdict:'partial',score:30,meaning:50,naturalness:60,tone:0};
+ else r={verdict:'wrong',score:5,meaning:10,naturalness:50,tone:0};
+ const fb={exact:'You said exactly what the character said.',natural:'Different words, same meaning and the same casual tone. A native could say it like that.',too_formal:'The meaning is right, but it sounds stiff and formal next to the original.',too_rude:'The meaning is close, but it comes across harsher than the original.',unnatural:'That reads like a word-for-word translation from Persian. A native would not phrase it this way.',partial:'Part of the meaning is there, but something important is missing.',wrong:'That says something different from the original line.'}[r.verdict];
+ return Object.assign(r,{feedback:fb,feedback_fa:'',better:L.v.natural[0]?L.v.natural[0].charAt(0).toUpperCase()+L.v.natural[0].slice(1):L.line,src:'offline'})}
+
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const yurl=s=>`https://www.youtube.com/watch?v=${V.id}&t=${Math.max(0,s)}s`;
+const partOf=s=>PARTS.find(p=>s>=p[0]&&s<p[1])||PARTS[0];
+const VOICE={voice:'rounded',pitch:.9};
+async function judge(i,ans){const L=CH[i];
+ if(SAMPLE){const prompt=`You grade a Persian speaker learning to speak like a native American English speaker. They are working through a real YouTube video: "${V.title}" by ${V.ch}, a street prank channel. At ${fmt(L.t)} the lesson paused and showed them the Persian meaning of the next line; they then said it in English.
+
+Section of the video: ${partOf(L.t)[2]} (${partOf(L.t)[3]}).
+Speaker: ${L.sp}. Mood: ${L.mood}. Register: ${L.reg}.
+Line just before: ${L.ctx||'(none)'}
+Persian shown to the learner: ${L.fa}
+What the speaker ACTUALLY said: "${L.line}"
+The learner said: "${ans}"
+
+Judge the learner's line against the actual line in this context. Ignore capitalization, punctuation, small typos and speech-to-text quirks. Contractions vs full forms matter only for naturalness.
+Verdicts and score ranges:
+- exact (95-100): same words as the original, or trivially different
+- natural (75-94): different words, same meaning, natural for this speaker and moment
+- too_formal (45-70): same meaning but noticeably more polite, stiff or formal than the original
+- too_rude (45-70): same meaning but noticeably harsher, ruder or more vulgar than the original
+- unnatural (30-55): meaning right but phrasing a native would not use (word-for-word from Persian, textbook)
+- partial (10-40): only part of the meaning
+- wrong (0-10): different meaning
+Return ONLY JSON: {"verdict":"...","score":0-100,"meaning":0-100,"naturalness":0-100,"tone":number from -2 (much more formal/polite than original) through 0 (same tone) to 2 (much ruder/blunter),"feedback":"1-2 short friendly English sentences, specific to their words","feedback_fa":"the same feedback in simple, natural Persian","better":"the most natural way to say what they meant, kept close to their attempt, no profanity"}`;
+  try{let v;if(SAMPLE.json)v=await SAMPLE.json(prompt,{modelTier:'quick'});else{const r=await SAMPLE(prompt,{modelTier:'quick'});v=JSON.parse(r.text.slice(r.text.indexOf('{'),r.text.lastIndexOf('}')+1))}
+   if(v&&typeof v.score==='number'){v.src='claude';return v}}catch(e){if(e&&e.code==='not_granted')SAMPLE=null}}
+ return offline(L,ans)}
+
+// ---- state & views ----
+let view='home',G=null;
+const VC={exact:['#1aa865','Exact line!','Word for word'],natural:['#1aa865','Native, different words','Same meaning, natural tone'],too_formal:['#2f8cff','Right meaning, too formal','Sounds stiffer than the video'],too_rude:['#e58a00','Right meaning, too harsh','Comes across ruder than the video'],unnatural:['#e58a00','Right idea, unnatural phrasing','A native would not say it that way'],partial:['#e5384a','Partly there','Some of the meaning is missing'],wrong:['#e5384a','Different meaning','Not what the speaker meant']};
+const stars=s=>s>=85?3:s>=65?2:s>=40?1:0;
+const starH=(n,c)=>`<div class="${c||'stars'}">${[1,2,3].map(i=>`<svg class="ic ${i<=n?'on':''}"><use href="#i-star"/></svg>`).join('')}</div>`;
+const tlH=(cur)=>`<div class="vt">${PARTS.map(p=>`<span style="left:${p[0]/V.len*100}%;width:${(p[1]-p[0])/V.len*100}%;background:${p[4]}"></span>`).join('')}${CH.map((c,i)=>`<em class="${G&&G.res[i]?'done':''} ${cur===i?'cur':''}" style="left:${c.t/V.len*100}%"></em>`).join('')}</div>`;
+function vHome(){const best=P.best||0;return `<div class="hdr"><h1>Learn from a real YouTube video</h1><p>The video above stops itself at 10 real moments, shows what the speaker means in Persian, and you say it in English.</p></div>
+<div class="vid"><p class="small" style="margin:0">${esc(V.title)} · ${esc(V.ch)} · ${fmt(V.len)}</p></div>
+<div class="sec2"><h2>What's in this video</h2>${tlH(-1)}
+<div class="parts">${PARTS.map(p=>`<div><i style="background:${p[4]}"></i><span><b>${fmt(p[0])}–${fmt(p[1])} · ${p[2]}</b><small>${p[3]}</small></span></div>`).join('')}</div>
+<div class="verdict"><b>Verdict for the course</b><p>Good for <b>understanding</b> street greetings, YouTuber talk and slang like <i>run it back</i>, <i>rip you off</i>, <i>hook you up</i>. Many prank lines are confrontational: learn them to understand, not to use. 18 of 68 caption blocks are music only, and the auto-captions have errors, so lines below are cleaned up by hand.</p></div></div>
+<div class="sec2"><h2>Your 10 moments</h2><div class="mlist">${CH.map((c,i)=>`<div><span class="ts">${fmt(c.t)}</span><span class="fa">${esc(c.fa)}</span><span class="uf ${c.use?'u':'n'}">${c.use?'Use it':'Understand it'}</span></div>`).join('')}</div>
+${best?`<p class="small">Best score so far: ${best}/100</p>`:''}</div>
+<div class="foot"><button class="btn" data-a="startl">${ico('play')}Start the lesson</button></div>`}
+function startL(){G={i:0,phase:'watch',res:{},val:'',base:'',partial:'',live:false};view='play';goMoment(0,12);window.scrollTo(0,0)}
+function total(){const r=Object.values(G.res);return r.length?Math.round(r.reduce((s,x)=>s+x.score,0)/r.length):0}
+let YTP=null,ready=false,mode='free',stopAt=0,afterHear=null;
+window.onYouTubeIframeAPIReady=()=>{YTP=new YT.Player('yt',{videoId:V.id,playerVars:{playsinline:1,rel:0,modestbranding:1,cc_load_policy:0,iv_load_policy:3},events:{onReady:()=>{ready=true}}})};
+(function(){const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s)})();
+const now=()=>{try{return YTP.getCurrentTime()}catch(e){return 0}};
+function seekPlay(t){if(!ready)return;try{YTP.seekTo(Math.max(0,t),true);YTP.playVideo()}catch(e){}}
+function pauseV(){try{YTP.pauseVideo()}catch(e){}}
+const dur=L=>1.3+L.line.split(' ').length*.33;
+setInterval(()=>{if(!ready||!G)return;const t=now();
+ if(mode==='toMoment'&&t>=CH[G.i].t-.2){mode='free';pauseV();G.phase='ask';cover(true);draw()}
+ else if(mode==='hear'&&t>=stopAt){mode='free';pauseV();if(afterHear){const f=afterHear;afterHear=null;f()}}},150);
+function cover(on){$('pcover').hidden=!on}
+function goMoment(i,lead){G.i=i;G.phase='watch';G.val='';G.base='';cover(false);mode='toMoment';seekPlay(CH[i].t-(lead==null?9:lead));draw()}
+function hearReal(){const L=CH[G.i];cover(false);mode='hear';stopAt=L.t+dur(L);afterHear=()=>cover(true);seekPlay(L.t-.4)}
+function momentH(){const L=CH[G.i],p=partOf(L.t);return `<div class="mstrip"><div class="mtop"><span class="chip" style="background:${p[4]}">${fmt(L.t)} · ${esc(p[2])}</span><span class="cnt">Moment ${G.i+1} of ${CH.length}</span></div>${tlH(G.i)}</div>`}
+function boothH(){const L=CH[G.i];
+ if(G.phase==='watch')return `<div class="booth"><p class="ask">Watch and listen…</p><p style="margin:0;color:var(--mut)">${L.ctx?`Coming up after: “${esc(L.ctx)}”. `:''}The video stops right before <b>${esc(L.sp)}</b> speaks.</p><button class="btn ghost" style="margin-top:14px" data-a="skip">Skip ahead to the moment</button></div>`;
+ if(G.phase==='ask')return `<div class="booth"><div class="who"><span class="t">${esc(L.sp)}</span><span>${esc(L.mood)}</span><span>${esc(L.reg)}</span><span class="uf ${L.use?'u':'n'}">${L.use?'Use it':'Understand it'}</span></div>
+<p class="ask">What they're about to say:</p><div class="fasay fa">${esc(L.fa)}</div>
+<form id="fm" autocomplete="off"><div class="row"><input id="ans" class="inp" lang="en" placeholder="${DICT?'Say it or type it in English':'Type it in English'}" spellcheck="false" autocapitalize="off" value="${esc(G.val)}" aria-label="Your line in English">${DICT?`<button type="button" class="mic ${G.live?'on':''}" id="mic" data-a="mic" aria-label="Speak">${ico('mic')}</button>`:''}</div></form>
+<p class="small">Say it the way this person would, in this mood.</p></div>
+<div class="foot"><button class="btn" data-a="submit" id="sb" ${G.val.trim()?'':'disabled'}>Submit my line</button></div>`;
+ if(G.phase==='grading')return `<div class="booth"><div class="wait"><span class="spin"></span>Comparing your line with the video…</div></div>`;
+ if(G.phase==='result'){const r=G.res[G.i],vc=VC[r.verdict]||VC.wrong,tp=Math.max(0,Math.min(100,(Number(r.tone)+2)/4*100));
+  return `<div class="booth"><div class="res" style="--vc:${vc[0]}"><div class="rh"><div class="ring" style="--p:${r.score}%"><b>${r.score}</b></div><div><h3>${vc[1]}</h3><p>${vc[2]}</p></div></div><div class="rb">
+<div class="cmp"><div><small>You said</small><span>${esc(r.you)}</span><span></span></div><div><small>They said</small><span class="orig">${esc(L.line)}</span><button class="sp2" data-a="hear" aria-label="Hear the line">${ico('spk')}</button></div></div>
+<button class="btn ghost" data-a="real" style="min-height:46px;padding:10px">${ico('play')}Replay the real line in the video</button>
+<div class="mtr"><span>Meaning</span><span class="t"><i style="width:${r.meaning}%"></i></span><span>${r.meaning}</span></div>
+<div class="mtr"><span>Naturalness</span><span class="t"><i style="width:${r.naturalness}%"></i></span><span>${r.naturalness}</span></div>
+<div><div class="mtr" style="grid-template-columns:1fr"><span>Tone vs. the video</span></div><div class="tone"><span class="tr"></span><span class="o"></span><span class="d" style="left:${tp}%"></span></div><div class="tlab"><span>Too formal</span><span>Same tone</span><span>Too rude</span></div></div>
+<div class="fb">${esc(r.feedback||'')}${r.feedback_fa?`<div class="fa">${esc(r.feedback_fa)}</div>`:''}</div>
+${r.better&&norm(r.better)!==norm(r.you)?`<div class="better">Closest natural version of yours: <b>${esc(r.better)}</b></div>`:''}
+<div class="better" style="background:color-mix(in srgb,var(--gold) 18%,transparent)">Word to know: ${esc(L.w)}</div>
+<div class="src">${r.src==='claude'?'Judged by Claude':'Quick built-in check (AI judging comes with the backend)'} · the speaker button uses your browser's voice</div></div></div></div>
+<div class="foot"><button class="btn" data-a="cont">${G.i+1<CH.length?'Next moment':'See my results'}</button></div>`}
+ return ''}
+function vEnd(){const t=total(),s=stars(t);return `<div class="bar"><button class="x" data-a="home" aria-label="Back">${ico('back')}</button><b>Lesson complete</b></div><div class="end">${starH(s,'bigstars')}<h2>${t} / 100</h2><p style="color:var(--mut);margin:0">${s===3?'You could hold your own in this video.':s===2?'Solid. A few lines still sound translated.':'Watch the clips again and copy their tone.'}</p>
+<div class="tk">${CH.map((c,i)=>{const r=G.res[i];if(!r)return '';const vc=VC[r.verdict]||VC.wrong;return `<div><span>${esc(r.you)}<small>${fmt(c.t)} · ${esc(c.line)}</small></span><b style="color:${vc[0]}">${r.score}</b></div>`}).join('')}</div></div>
+<div class="foot" style="display:grid;gap:10px;grid-template-columns:1fr 1fr"><button class="btn ghost" data-a="startl">Try again</button><button class="btn" data-a="home">Overview</button></div>`}
+function vPlay(){if(G.phase==='end')return vEnd();return `<div class="bar"><button class="x" data-a="home" aria-label="Back">${ico('back')}</button><b>Real video lesson</b><span class="sc">${Object.keys(G.res).length?total()+' pts':''}</span></div>${momentH()}${boothH()}`}
+function draw(){$('main').innerHTML=view==='home'?vHome():vPlay();if(G&&G.phase==='ask')setTimeout(()=>{const i=$('ans');if(i&&!G.live)i.focus()},50)}
+function upd(){const b=$('sb');if(b)b.disabled=!G.val.trim()}
+async function submit(){const ans=G.val.trim();if(!ans)return;if(DICT&&G.live){try{await DICT.stop()}catch(e){}}G.phase='grading';draw();
+ const r=await judge(G.i,ans);r.you=ans;['score','meaning','naturalness'].forEach(k=>r[k]=Math.max(0,Math.min(100,Math.round(Number(r[k])||0))));if(!VC[r.verdict])r.verdict='wrong';
+ G.res[G.i]=r;G.phase='result';draw();hearReal();}
+function say(){const L=CH[G.i];speak(L.line,VOICE)}
+document.addEventListener('input',e=>{if(e.target.id==='ans'&&G){G.val=e.target.value;G.base=G.val;upd()}});
+document.addEventListener('submit',e=>{e.preventDefault();if(G&&G.phase==='ask')submit()});
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el||el.disabled)return;const a=el.dataset.a;
+ if(a==='startl')startL();
+ else if(a==='home'){hush();mode='free';pauseV();cover(false);G=null;view='home';draw();window.scrollTo(0,0)}
+ else if(a==='submit')submit();
+ else if(a==='mic'){if(!DICT)return;if(G.live){DICT.stop().catch(()=>{})}else{G.base=G.val;DICT.start().catch(err=>{if(err&&err.code==='not_granted'){DICT=null;draw()}})}}
+ else if(a==='hear')say();
+ else if(a==='real')hearReal();
+ else if(a==='skip'){mode='toMoment';seekPlay(CH[G.i].t-3)}
+ else if(a==='cont'){hush();if(G.i+1<CH.length){goMoment(G.i+1)}else{G.phase='end';mode='free';pauseV();cover(false);P.best=Math.max(P.best||0,total());save();draw()}window.scrollTo(0,0)}
+});
+draw();
+}
+</script>
+</body>
+</html>
